@@ -22,6 +22,8 @@ python scripts/package.py
 
 `target`フォルダにパッケージファイル(`CurveEditor-v*.au2pkg.zip`)ができます。AviUtl2のプレビュー画面にドロップするとインストールできます。
 
+GitHubにプッシュすると、GitHub Actionsでも同じ手順でパッケージが作られます。`main`へのプッシュでは、`Cargo.toml`のバージョンのリリースがまだなければ、GitHub Releasesに公開されます。
+
 Windows以外では、[llvm-mingw](https://github.com/mstorsjo/llvm-mingw)をリンカーとCコンパイラに指定し、`--target x86_64-pc-windows-gnullvm`を付けてビルドします。
 
 ## 構成
@@ -33,7 +35,7 @@ Windows以外では、[llvm-mingw](https://github.com/mstorsjo/llvm-mingw)をリ
 | `src/bridge.rs` | WebUIから呼び出されるオブジェクト(`chrome.webview.hostObjects`) |
 | `src/app.rs` | WebUIから届くメッセージの処理 |
 | `src/win` | AviUtl2、ウィンドウ、WebView2、ダイアログ |
-| `resources` | 各言語の文字列とトラックバー移動スクリプト |
+| `resources` | 各言語の文字列、トラックバー移動スクリプト、一部のライブラリのライセンス表示 |
 | `examples/dev_host` | Windowsがない環境で、ブラウザにWebUIを表示して動かすための開発用サーバー |
 
 `cargo test`はWindows以外でも実行できます。`tests/original`には、元のC++のコードを同じ操作で動かした結果が入っています。

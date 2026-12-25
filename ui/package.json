@@ -9,20 +9,22 @@
     "dev": "vite",
     "build": "vite build"
   },
-  "devDependencies": {
+  "dependencies": {
     "@fortawesome/fontawesome-svg-core": "^7.1.0",
     "@fortawesome/free-solid-svg-icons": "^7.0.1",
     "@fortawesome/react-fontawesome": "^0.2.2",
+    "d3": "^7.9.0",
+    "monaco-editor": "^0.54.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.1.0",
+    "react-window": "^2.2.7"
+  },
+  "devDependencies": {
     "@types/d3": "^7.4.3",
     "@types/react": "^19.1.8",
     "@types/react-dom": "^19.1.6",
     "@vitejs/plugin-react": "^4.3.4",
-    "d3": "^7.9.0",
     "eslint": "^9.35.0",
-    "monaco-editor": "^0.54.0",
-    "react": "^19.0.0",
-    "react-dom": "^19.1.0",
-    "react-window": "^2.2.7",
     "sass": "^1.93.2",
     "typescript": "^5.8.3",
     "vite": "^6.0.7"

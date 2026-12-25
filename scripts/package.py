@@ -6,12 +6,16 @@
 先に`ui`フォルダで`npm ci`を実行しておく。
 """
 
+from __future__ import annotations
+
 import argparse
 import json
 import shutil
 import subprocess
 import zipfile
 from pathlib import Path
+
+import licenses
 
 ROOT = Path(__file__).resolve().parent.parent
 PLUGIN_DIR = "Plugin/CurveEditor"
@@ -60,12 +64,13 @@ def main() -> None:
         "package.ini": f"[package]\nid=CurveEditor\nname=Curve Editor\ninformation={information}\n",
         "package.txt": f"{information}\n\nトラックバーの移動方法をグラフで編集するプラグインです。\n"
         "インストール後、AviUtl2を再起動してください。\n",
+        f"{PLUGIN_DIR}/THIRD_PARTY_LICENSES.txt": licenses.collect(target),
     }
 
     package = ROOT / f"target/CurveEditor-v{version}.au2pkg.zip"
     with zipfile.ZipFile(package, "w", zipfile.ZIP_DEFLATED) as archive:
         for name, text in texts.items():
-            archive.writestr(name, text.replace("\n", "\r\n"))
+            archive.writestr(name, "\r\n".join(text.splitlines()) + "\r\n")
         for name, path in files.items():
             archive.write(path, name)
     print(package)
