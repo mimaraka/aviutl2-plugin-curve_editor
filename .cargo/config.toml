@@ -1,0 +1,3 @@
+# Visual C++のランタイムがインストールされていない環境でも、プラグインを読み込めるようにする
+[target.x86_64-pc-windows-msvc]
+rustflags = ["-C", "target-feature=+crt-static"]
