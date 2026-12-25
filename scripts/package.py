@@ -64,6 +64,7 @@ def main() -> None:
         "package.ini": f"[package]\nid=CurveEditor\nname=Curve Editor\ninformation={information}\n",
         "package.txt": f"{information}\n\nトラックバーの移動方法をグラフで編集するプラグインです。\n"
         "インストール後、AviUtl2を再起動してください。\n",
+        f"{PLUGIN_DIR}/LICENSE.txt": (ROOT / "LICENSE").read_text(encoding="utf-8"),
         f"{PLUGIN_DIR}/THIRD_PARTY_LICENSES.txt": licenses.collect(target),
     }
 

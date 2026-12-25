@@ -2,6 +2,7 @@
 name = "curve_editor2"
 version = "0.3.2"
 edition = "2024"
+license = "MIT"
 
 [lib]
 name = "curve_editor"

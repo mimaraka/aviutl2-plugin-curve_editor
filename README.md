@@ -39,3 +39,7 @@ Windows以外では、[llvm-mingw](https://github.com/mstorsjo/llvm-mingw)をリ
 | `examples/dev_host` | Windowsがない環境で、ブラウザにWebUIを表示して動かすための開発用サーバー |
 
 `cargo test`はWindows以外でも実行できます。`tests/original`には、元のC++のコードを同じ操作で動かした結果が入っています。
+
+## ライセンス
+
+[MIT License](LICENSE)です。同梱しているライブラリのライセンスは、パッケージの`THIRD_PARTY_LICENSES.txt`にあります。
