@@ -20,17 +20,51 @@ jobs:
 
       - uses: Swatinem/rust-cache@v2
 
-      - name: Build UI
+      - name: Check UI
         working-directory: ui
         # PowerShellでは、途中のコマンドが失敗しても続行されてしまう
         shell: bash
         run: |
           npm ci
           npx tsc --noEmit
-          npm run build
-
-      - name: Build plugin
-        run: cargo build --release --locked --all-targets
 
       - name: Test
         run: cargo test --release --locked
+
+      - name: Build package
+        run: python scripts/package.py
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: package
+          path: target/CurveEditor-v*.au2pkg.zip
+          if-no-files-found: error
+          retention-days: 14
+
+  # Cargo.tomlのバージョンのリリースがまだなければ、公開する
+  release:
+    if: github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-latest
+    concurrency: release
+    permissions:
+      contents: write
+
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: package
+
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          package=$(ls CurveEditor-v*.au2pkg.zip)
+          tag=${package#CurveEditor-}
+          tag=${tag%.au2pkg.zip}
+          if gh release view "$tag" > /dev/null 2>&1; then
+            echo "$tag has already been released."
+          else
+            gh release create "$tag" "$package" --target "$GITHUB_SHA" --title "Curve Editor $tag" --generate-notes
+          fi
