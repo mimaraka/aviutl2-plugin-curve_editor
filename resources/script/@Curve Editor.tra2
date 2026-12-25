@@ -1,0 +1,232 @@
+@Type1
+--param:0
+local ce=assert(obj.module("curve_editor"),"Curve Editorプラグインが読み込まれていません")
+local gp=obj.getpoint
+local idx,t=math.modf(gp"index")
+local num=gp"num"
+if num-1<=idx then
+    idx,t=num-2,1
+end
+local st=gp(idx)
+local ed=gp(idx+1)
+local par=gp"param"
+return ce.getcurve(0,par,t,st,ed) or ce.getcurve(1,par,t,st,ed) or ce.getcurve(2,-par,t,st,ed) or ce.getcurve(5,par-524288,t,st,ed) or gp"default"
+
+
+@Type1(中間点無視)
+--twopoint
+--param:0
+local ce=assert(obj.module("curve_editor"),"Curve Editorプラグインが読み込まれていません")
+local gp=obj.getpoint
+local t=gp"index"
+local st=gp(0)
+local ed=gp(1)
+local par=gp"param"
+return ce.getcurve(0,par,t,st,ed) or ce.getcurve(1,par,t,st,ed) or ce.getcurve(2,-par,t,st,ed) or ce.getcurve(5,par-524288,t,st,ed) or gp"default"
+
+
+@Type1(補間)
+--param:0
+local ce=assert(obj.module("curve_editor"),"Curve Editorプラグインが読み込まれていません")
+local gp=obj.getpoint
+local par=gp"param"
+local num=gp"num"
+
+-- 中間点を区別しない、全体での位置(0~1)
+local length=gp("time",num-1)
+local prog=0<length and gp"time"/length or 0
+prog=ce.getcurve(0,par,prog,0,1) or ce.getcurve(1,par,prog,0,1) or ce.getcurve(2,-par,prog,0,1) or ce.getcurve(5,par-524288,prog,0,1) or prog
+
+-- X・Y・Zのように関連する3つまでのトラックバーを、1つの点として扱う
+local axis,n=gp"link"
+if 3<n then
+    axis,n=0,1
+end
+local function point(i)
+    i=math.max(0,math.min(num-1,i))
+    local pos={0,0,0}
+    for j=1,n do
+        pos[j]=gp(i,j-1-axis)
+    end
+    return pos
+end
+
+local function interpolate(idx,t)
+    local p0,p1,p2,p3=point(idx-1),point(idx),point(idx+1),point(idx+2)
+    -- 両端では、その先に点があるものとして滑らかにつなぐ
+    if idx<=0 then
+        local a,b,c=point(0),point(1),point(2)
+        for j=1,3 do
+            p0[j]=(a[j]*3+c[j])/2-b[j]
+        end
+    end
+    if num-2<=idx then
+        local a,b,c=point(num-1),point(num-2),point(num-3)
+        for j=1,3 do
+            p3[j]=a[j]+(a[j]-b[j]*2+c[j])/2
+        end
+    end
+    return obj.interpolation(t,p0[1],p0[2],p0[3],p1[1],p1[2],p1[3],p2[1],p2[2],p2[3],p3[1],p3[2],p3[3])
+end
+
+-- 区間の長さ
+local function get_length(idx)
+    local N=5
+    local sum=0
+    local x0,y0,z0=interpolate(idx,0)
+    for i=1,N do
+        local x1,y1,z1=interpolate(idx,i/N)
+        sum=sum+math.sqrt((x1-x0)^2+(y1-y0)^2+(z1-z0)^2)
+        x0,y0,z0=x1,y1,z1
+    end
+    return sum
+end
+
+local lengths={}
+local l_sum=0
+for i=0,num-2 do
+    lengths[i]=get_length(i)
+    l_sum=l_sum+lengths[i]
+end
+
+-- 始点から曲線に沿ってこの長さだけ進んだ位置を求める
+local l_prog=l_sum*prog
+local idx,t=num-2,1
+if l_sum<=0 then
+    idx,t=0,0
+elseif prog<0 then
+    idx=0
+    t=0<lengths[0] and l_prog/lengths[0] or 0
+elseif 1<prog then
+    t=0<lengths[idx] and 1+(l_prog-l_sum)/lengths[idx] or 1
+else
+    local tmp=0
+    for i=0,num-2 do
+        if 0<lengths[i] and l_prog<=tmp+lengths[i] then
+            idx=i
+            t=(l_prog-tmp)/lengths[i]
+            break
+        end
+        tmp=tmp+lengths[i]
+    end
+end
+
+local pos={interpolate(idx,t)}
+return pos[axis+1]
+
+
+@Type2
+--param:0
+local ce=assert(obj.module("curve_editor"),"Curve Editorプラグインが読み込まれていません")
+local gp=obj.getpoint
+local idx,t=math.modf(gp"index")
+local num=gp"num"
+if num-1<=idx then
+    idx,t=num-2,1
+end
+local st=gp(idx)
+local ed=gp(idx+1)
+local par=gp"param"
+return ce.getcurve(3,par,t,st,ed) or ce.getcurve(4,par,t,st,ed) or gp"default"
+
+
+@Type2(中間点無視)
+--twopoint
+--param:0
+local ce=assert(obj.module("curve_editor"),"Curve Editorプラグインが読み込まれていません")
+local gp=obj.getpoint
+local t=gp"index"
+local st=gp(0)
+local ed=gp(1)
+local par=gp"param"
+return ce.getcurve(3,par,t,st,ed) or ce.getcurve(4,par,t,st,ed) or gp"default"
+
+
+@Type2(補間)
+--param:0
+local ce=assert(obj.module("curve_editor"),"Curve Editorプラグインが読み込まれていません")
+local gp=obj.getpoint
+local par=gp"param"
+local num=gp"num"
+
+-- 中間点を区別しない、全体での位置(0~1)
+local length=gp("time",num-1)
+local prog=0<length and gp"time"/length or 0
+prog=ce.getcurve(3,par,prog,0,1) or ce.getcurve(4,par,prog,0,1) or prog
+
+-- X・Y・Zのように関連する3つまでのトラックバーを、1つの点として扱う
+local axis,n=gp"link"
+if 3<n then
+    axis,n=0,1
+end
+local function point(i)
+    i=math.max(0,math.min(num-1,i))
+    local pos={0,0,0}
+    for j=1,n do
+        pos[j]=gp(i,j-1-axis)
+    end
+    return pos
+end
+
+local function interpolate(idx,t)
+    local p0,p1,p2,p3=point(idx-1),point(idx),point(idx+1),point(idx+2)
+    -- 両端では、その先に点があるものとして滑らかにつなぐ
+    if idx<=0 then
+        local a,b,c=point(0),point(1),point(2)
+        for j=1,3 do
+            p0[j]=(a[j]*3+c[j])/2-b[j]
+        end
+    end
+    if num-2<=idx then
+        local a,b,c=point(num-1),point(num-2),point(num-3)
+        for j=1,3 do
+            p3[j]=a[j]+(a[j]-b[j]*2+c[j])/2
+        end
+    end
+    return obj.interpolation(t,p0[1],p0[2],p0[3],p1[1],p1[2],p1[3],p2[1],p2[2],p2[3],p3[1],p3[2],p3[3])
+end
+
+-- 区間の長さ
+local function get_length(idx)
+    local N=5
+    local sum=0
+    local x0,y0,z0=interpolate(idx,0)
+    for i=1,N do
+        local x1,y1,z1=interpolate(idx,i/N)
+        sum=sum+math.sqrt((x1-x0)^2+(y1-y0)^2+(z1-z0)^2)
+        x0,y0,z0=x1,y1,z1
+    end
+    return sum
+end
+
+local lengths={}
+local l_sum=0
+for i=0,num-2 do
+    lengths[i]=get_length(i)
+    l_sum=l_sum+lengths[i]
+end
+
+-- 始点から曲線に沿ってこの長さだけ進んだ位置を求める
+local l_prog=l_sum*prog
+local idx,t=num-2,1
+if l_sum<=0 then
+    idx,t=0,0
+elseif prog<0 then
+    idx=0
+    t=0<lengths[0] and l_prog/lengths[0] or 0
+elseif 1<prog then
+    t=0<lengths[idx] and 1+(l_prog-l_sum)/lengths[idx] or 1
+else
+    local tmp=0
+    for i=0,num-2 do
+        if 0<lengths[i] and l_prog<=tmp+lengths[i] then
+            idx=i
+            t=(l_prog-tmp)/lengths[i]
+            break
+        end
+        tmp=tmp+lengths[i]
+    end
+end
+
+local pos={interpolate(idx,t)}
+return pos[axis+1]
